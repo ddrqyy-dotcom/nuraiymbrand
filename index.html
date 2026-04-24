@@ -1,0 +1,178 @@
+
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NURAIYM | Luxury Collection 2026</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root { --gold: #c5a059; --black: #111; --gray: #f9f9f9; --white: #ffffff; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Montserrat', sans-serif; background: var(--white); color: var(--black); }
+
+        /* Тапсырма 2 & 3: Info Bar (Kyzylorda) */
+        .top-banner { 
+            background: var(--black); color: #fff; padding: 12px 5%; 
+            display: flex; justify-content: space-between; font-size: 0.7rem; 
+            letter-spacing: 1px; text-transform: uppercase; position: sticky; top: 0; z-index: 1001;
+        }
+        .gold-text { color: var(--gold); font-weight: 600; }
+
+        /* Header */
+        header { padding: 70px 20px; text-align: center; border-bottom: 1px solid #eee; }
+        header h1 { font-family: 'Cormorant Garamond', serif; font-size: 4rem; letter-spacing: 12px; font-weight: 300; }
+        header p { font-size: 0.7rem; letter-spacing: 5px; color: var(--gold); margin-top: 10px; }
+
+        /* Тапсырма 1: News Section */
+        .news-section { max-width: 1200px; margin: 40px auto; padding: 0 20px; }
+        .news-controls { display: flex; gap: 10px; margin-bottom: 30px; justify-content: center; }
+        .news-input { width: 50%; padding: 12px; border: 1px solid #ddd; outline: none; }
+        .news-btn { padding: 12px 30px; background: var(--black); color: white; border: none; cursor: pointer; text-transform: uppercase; font-size: 0.7rem; transition: 0.3s; }
+        .news-btn:hover { background: var(--gold); }
+        .news-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+        .news-item { padding: 20px; border-left: 3px solid var(--gold); background: var(--gray); }
+
+        /* Filter Navigation */
+        .nav-filter { text-align: center; padding: 25px 0; position: sticky; top: 40px; background: white; z-index: 1000; border-bottom: 1px solid #eee; box-shadow: 0 4px 10px rgba(0,0,0,0.02); }
+        .filter-btn { background: none; border: none; margin: 0 12px; cursor: pointer; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 2px; color: #999; transition: 0.3s; }
+        .filter-btn:hover, .filter-btn.active { color: var(--black); border-bottom: 1px solid var(--gold); }
+
+        /* Product Grid */
+        .container { max-width: 1400px; margin: 40px auto; padding: 0 20px; }
+        .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 40px 25px; }
+        .product-card { position: relative; transition: 0.4s; text-align: center; }
+        .img-box { width: 100%; height: 420px; overflow: hidden; background: #f0f0f0; margin-bottom: 15px; position: relative; }
+        .img-box img { width: 100%; height: 100%; object-fit: cover; transition: 0.8s cubic-bezier(0.25, 0.45, 0.45, 0.95); }
+        .product-card:hover img { transform: scale(1.1); }
+        
+        .product-info h3 { font-size: 0.8rem; letter-spacing: 1px; font-weight: 400; margin-bottom: 5px; }
+        .product-info .price { font-weight: 600; font-size: 0.95rem; color: var(--black); }
+
+        /* Тапсырма 4: Responsive */
+        @media (max-width: 768px) {
+            header h1 { font-size: 2.5rem; letter-spacing: 6px; }
+            .top-banner { flex-direction: column; align-items: center; text-align: center; gap: 8px; }
+            .news-input { width: 100%; }
+            .news-controls { flex-direction: column; }
+            .nav-filter { display: flex; overflow-x: auto; padding: 15px; white-space: nowrap; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="top-banner">
+    <div>📍 Қызылорда: <span class="gold-text" id="temp">+24°C</span> | Күн ашық</div>
+    <div>USD: <span class="gold-text">448.5</span> | EUR: <span class="gold-text">482.2</span> | RUB: <span class="gold-text">4.9</span> ₸</div>
+</div>
+
+<header>
+    <h1>NURAIYM</h1>
+    <p>PREMIUM FASHION HUB • KYZYLORDA</p>
+</header>
+
+<section class="news-section">
+    <div class="news-controls">
+        <input type="text" id="newsInput" class="news-input" placeholder="Бренд жаңалығын енгізіңіз...">
+        <button class="news-btn" onclick="addNews()">Жариялау</button>
+    </div>
+    <div id="newsContainer" class="news-grid"></div>
+</section>
+
+<nav class="nav-filter">
+    <button class="filter-btn active" onclick="filterProducts('all', event)">Барлығы</button>
+    <button class="filter-btn" onclick="filterProducts('dress', event)">Платья</button>
+    <button class="filter-btn" onclick="filterProducts('shoes', event)">Туфли</button>
+    <button class="filter-btn" onclick="filterProducts('jeans', event)">Джинсы</button>
+    <button class="filter-btn" onclick="filterProducts('sport', event)">Спорт</button>
+    <button class="filter-btn" onclick="filterProducts('sneakers', event)">Кроссовки</button>
+    <button class="filter-btn" onclick="filterProducts('tshirt', event)">Футболка</button>
+</nav>
+
+<div class="container">
+    <div id="productGrid" class="product-grid"></div>
+</div>
+
+<script>
+    // 1. Жаңалықтар массиві
+    let news = ["Жаңа көктемгі коллекция сатылымға шықты", "Қызылорда қаласында жаңа бутик ашылуы", "VIP клиенттер үшін 30% жеңілдік"];
+    function renderNews() {
+        const container = document.getElementById('newsContainer');
+        container.innerHTML = news.map(n => `<div class="news-item"><h4>NEWS 2026</h4><p>${n}</p></div>`).join('');
+    }
+    function addNews() {
+        const val = document.getElementById('newsInput').value;
+        if(val) { news.unshift(val); renderNews(); document.getElementById('newsInput').value = ''; }
+    }
+
+    // 2. 30 Тауар базасы (Нақты сурет сілтемелерімен)
+    const products = [
+        // Платья (5)
+        {name: "Silk Night Dress", price: "95 000", cat: "dress", img: "https://img.kwcdn.com/product/fancy/b64a823e-3206-43d4-b8c3-e587eac563a6.jpg?imageView2/2/w/800/q/70/format/avif"},
+        {name: "Royal Satin Dress", price: "120 000", cat: "dress", img: "https://img.kwcdn.com/product/fancy/f004dc0f-3f66-4ec0-ab10-57eb4d2ea5bc.jpg?imageView2/2/w/800/q/70/format/avif"},
+        {name: "Classic Black Dress", price: "85 000", cat: "dress", img: "https://xcdn.next.co.uk/common/items/default/default/itemimages/3_4Ratio/product/lge/Y12395s.jpg?im=Resize,width=750"},
+        {name: "Summer White Lace", price: "70 000", cat: "dress", img: "https://m.media-amazon.com/images/I/71NSraJuZAL._AC_UY1000_.jpg"},
+        {name: "Floral Midi", price: "65 000", cat: "dress", img: "https://i.ebayimg.com/images/g/Z~wAAOSw72Vn2Og6/s-l1600.webp"},
+        
+        // Туфли (5)
+        {name: "Gold Heel Couture", price: "150 000", cat: "shoes", img: "https://img.joomcdn.net/1852101a11083c53d8d7889950b9ed2cebb155a6_original.jpeg"},
+        {name: "Red Velvet Pumps", price: "135 000", cat: "shoes", img: "https://a.lmcdn.ru/product/M/P/MP002XW18IUZ_24925755_9_v1_2x.jpg"},
+        {name: "Classic Stiletto", price: "110 000", cat: "shoes", img: "https://cdn-images.farfetch-contents.com/19/59/90/14/19599014_43979976_1000.jpg"},
+        {name: "Silver Wedding Heel", price: "180 000", cat: "shoes", img: "https://i.ebayimg.com/images/g/Mm0AAOSw~1Vnv3ai/s-l1600.webp"},
+        {name: "Beige Suede Pumps", price: "95 000", cat: "shoes", img: "https://img.joomcdn.net/527ba0a3f36aa687e72080943021d55fd30169bf_original.jpeg"},
+
+        // Джинсы (5)
+        {name: "Vintage Slim Fit", price: "45 000", cat: "jeans", img: "https://xcdn.next.co.uk/common/items/default/default/itemimages/3_4Ratio/product/lge/Y69901s4.jpg?im=Resize,width=750"},
+        {name: "Urban Wide Leg", price: "52 000", cat: "jeans", img: "https://xcdn.next.co.uk/common/items/default/default/itemimages/3_4Ratio/product/lge/AM9980s2.jpg?im=Resize,width=750"},
+        {name: "Premium Blue Denim", price: "48 000", cat: "jeans", img: "https://cdn-images.farfetch-contents.com/32/73/97/58/32739758_66205071_1000.jpg"},
+        {name: "High Waist Grey", price: "55 000", cat: "jeans", img: "https://cdn-images.farfetch-contents.com/32/46/06/50/32460650_62549105_1000.jpg"},
+        {name: "Distressed Streetwear", price: "42 000", cat: "jeans", img: "https://i5.walmartimages.com/asr/11c66ea6-4d9e-403f-b4e9-20970ec8cc96.f180ea78449134efb3ab0056e2549a39.jpeg?odnHeight=768&odnWidth=768&odnBg=FFFFFF"},
+
+        // Спортивная одежда (5)
+        {name: "Yoga Pro Set", price: "35 000", cat: "sport", img: "https://img-1.kwcdn.com/thumbnail/s/aa29a192166c4ef517843103c5d22aa4_7b98c9401929.jpg?imageView2/2/w/800/q/70/format/avif"},
+        {name: "Compression Suit", price: "45 000", cat: "sport", img: "https://i.ebayimg.com/images/g/aasAAeSwzY1ogeFz/s-l1600.webp"},
+        {name: "Fitness Top & Shorts", price: "28 000", cat: "sport", img: "https://m.media-amazon.com/images/I/51L4hvow7lL._AC_UY1000_.jpg"},
+        {name: "Sport Luxe Hoodie", price: "40 000", cat: "sport", img: "https://xcdn.next.co.uk/common/items/default/default/itemimages/3_4Ratio/product/lge/H11134s.jpg?im=Resize,width=750"},
+        {name: "Running windbreaker", price: "40 000", cat: "sport", img: "https://xcdn.next.co.uk/common/items/default/default/itemimages/3_4Ratio/product/lge/V29771s.jpg?im=Resize,width=750"},
+
+        // Кроссовки (5)
+        {name: "Cloud Runner X", price: "85 000", cat: "sneakers", img: "https://cdn-images.farfetch-contents.com/30/78/37/15/30783715_59608069_1000.jpg"},
+        {name: "White Street Icon", price: "75 000", cat: "sneakers", img: "https://a.lmcdn.ru/product/R/T/RTLADY330801_26083648_3_v1_2x.jpg"},
+        {name: "Sport Carbon Max", price: "120 000", cat: "sneakers", img: "https://xcdn.next.co.uk/common/items/default/default/itemimages/3_4Ratio/product/lge/Y23203s.jpg?im=Resize,width=750"},
+        {name: "Retro High Top", price: "95 000", cat: "sneakers", img: "https://xcdn.next.co.uk/common/items/default/default/itemimages/3_4Ratio/product/lge/G63525s3.jpg?im=Resize,width=750"},
+        {name: "Future Mesh", price: "110 000", cat: "sneakers", img: "https://img-1.kwcdn.com/product/fancy/ace66d82-c81b-4de0-991c-9fa8b5f660bf.jpg?imageView2/2/w/800/q/70/format/avif"},
+
+        // Футболка (5)
+        {name: "Essential White Tee", price: "15 000", cat: "tshirt", img: "https://cdn-images.farfetch-contents.com/24/06/07/14/24060714_54238698_1000.jpg"},
+        {name: "Luxe Black Cotton", price: "18 000", cat: "tshirt", img: "https://i.ebayimg.com/images/g/czsAAeSwe1RpM5yY/s-l1600.webp"},
+        {name: "Signature Gold Print", price: "22 000", cat: "tshirt", img: "https://cdn-images.farfetch-contents.com/35/22/49/89/35224989_66926310_1000.jpg"},
+        {name: "Oversize Street Tee", price: "25 000", cat: "tshirt", img: "https://img.kwcdn.com/thumbnail/s/dbf456b40f3d9e7454a66c71824678f8_0809ab7ccde0.jpg?imageView2/2/w/800/q/70/format/avif"},
+        {name: "Graphic Art Edition", price: "28 000", cat: "tshirt", img: "https://cdn-images.farfetch-contents.com/35/08/90/82/35089082_66630916_1000.jpg"}
+    ];
+
+    function renderProducts(filterCat = 'all') {
+        const grid = document.getElementById('productGrid');
+        grid.innerHTML = products
+            .filter(p => filterCat === 'all' || p.cat === filterCat)
+            .map(p => `
+                <div class="product-card">
+                    <div class="img-box"><img src="${p.img}" alt="${p.name}"></div>
+                    <div class="product-info">
+                        <h3>${p.name}</h3>
+                        <p class="price">${p.price} ₸</p>
+                    </div>
+                </div>
+            `).join('');
+    }
+
+    function filterProducts(cat, event) {
+        document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+        renderProducts(cat);
+    }
+
+    window.onload = () => { renderNews(); renderProducts(); };
+</script>
+
+</body>
+</html>
